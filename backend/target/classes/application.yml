@@ -1,0 +1,152 @@
+# ===================================================================
+# Spring Boot Configuration - Emergency Management System
+# ===================================================================
+# Configuración principal del sistema de gestión de emergencias médicas
+# 
+# Este archivo contiene la configuración base que se aplica en todos los
+# ambientes. Las configuraciones específicas por ambiente están en:
+# - application-dev.yml (desarrollo)
+# - application-prod.yml (producción)
+# ===================================================================
+
+spring:
+  application:
+    name: emergency-management-system
+
+  # ===================================================================
+  # Flyway Configuration
+  # ===================================================================
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  
+  # ===================================================================
+  # JPA / Hibernate Configuration
+  # ===================================================================
+  jpa:
+    show-sql: false
+    hibernate:
+      # validate: Flyway maneja las migraciones, JPA solo valida el esquema
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        use_sql_comments: true
+        # Optimistic locking
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  # ===================================================================
+  # Jackson Configuration
+  # ===================================================================
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: America/Bogota
+    default-property-inclusion: non_null
+  
+  # ===================================================================
+  # Server Configuration
+  # ===================================================================
+server:
+  port: 8000
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+    include-exception: false
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+# ===================================================================
+# Application Custom Properties
+# ===================================================================
+app:
+  name: Emergency Management System
+  version: 1.0.0
+  description: Sistema de Gestión de Emergencias Médicas con Concurrencia
+  
+  # JWT Configuration
+  jwt:
+    secret: ${JWT_SECRET:emergency-system-secret-key-change-in-production-min-256-bits-required}
+    expiration: 3600000 # 1 hour in milliseconds
+    refresh-expiration: 604800000 # 7 days in milliseconds
+  
+  # CORS Configuration
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+    allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+  
+  # Emergency Configuration
+  emergency:
+    auto-assign-enabled: true
+    auto-assign-delay-seconds: 30
+    priority-calculation-enabled: true
+  
+  # Ambulance Configuration
+  ambulance:
+    location-update-interval-seconds: 30
+    max-distance-km: 50
+
+# ===================================================================
+# Actuator Configuration
+# ===================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# ===================================================================
+# Logging Configuration
+# ===================================================================
+logging:
+  level:
+    root: INFO
+    com.emergency.system: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ===================================================================
+# SpringDoc OpenAPI (Swagger) Configuration
+# ===================================================================
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    doc-expansion: none
+    display-request-duration: true
+    filter: true
+  show-actuator: false
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json

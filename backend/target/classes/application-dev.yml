@@ -1,0 +1,91 @@
+# ===================================================================
+# Development Environment Configuration
+# ===================================================================
+# Configuración específica para el ambiente de desarrollo local
+# Activa este profile con: --spring.profiles.active=dev
+# ===================================================================
+
+spring:
+  # ===================================================================
+  # DataSource Configuration (MySQL en Docker)
+  # ===================================================================
+  datasource:
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/${DB_NAME:emergency_system}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota
+    username: ${DB_USER:emergency_user}
+    password: ${DB_PASSWORD:emergency_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+  
+  # ===================================================================
+  # JPA Configuration (Development)
+  # ===================================================================
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update # JPA crea/actualiza tablas automáticamente
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  
+  # ===================================================================
+  # Redis Configuration
+  # ===================================================================
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 60000
+      jedis:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+  
+  # ===================================================================
+  # RabbitMQ Configuration (Optional)
+  # ===================================================================
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASSWORD:admin123}
+  
+  # ===================================================================
+  # DevTools Configuration
+  # ===================================================================
+  devtools:
+    restart:
+      enabled: true
+      additional-paths: src/main/java
+    livereload:
+      enabled: true
+
+# ===================================================================
+# Logging Configuration (Development)
+# ===================================================================
+logging:
+  level:
+    root: INFO
+    com.emergency.system: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  file:
+    name: logs/emergency-system-dev.log
+
+# ===================================================================
+# Server Configuration (Development)
+# ===================================================================
+server:
+  port: 8000
+  error:
+    include-stacktrace: always
